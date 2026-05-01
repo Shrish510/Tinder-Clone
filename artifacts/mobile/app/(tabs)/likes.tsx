@@ -23,71 +23,82 @@ export default function LikesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { likedIds } = useApp();
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
-
-  const likedProfiles = MOCK_PROFILES.filter((p) => likedIds.includes(p.id));
-  const otherProfiles = MOCK_PROFILES.slice(0, 6);
+  const count = MOCK_PROFILES.length;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: topPadding + 8 }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Likes You</Text>
-        <View style={[styles.goldBadge, { backgroundColor: colors.gold }]}>
-          <Ionicons name="star" size={12} color="#fff" />
-          <Text style={styles.goldBadgeText}>Gold</Text>
+      <View style={[styles.header, { paddingTop: topPad + 6, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+        <View style={styles.logoRow}>
+          <Ionicons name="flame" size={28} color="#FE3C72" />
+          <Text style={styles.tinderWord}>tinder</Text>
         </View>
       </View>
 
       <FlatList
-        data={otherProfiles}
+        data={MOCK_PROFILES}
         numColumns={2}
+        keyExtractor={p => p.id}
         contentContainerStyle={styles.grid}
-        keyExtractor={(item) => item.id}
-        scrollEnabled={!!otherProfiles.length}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <View style={styles.goldBanner}>
+          <>
+            {/* Gold promo banner */}
             <LinearGradient
               colors={["#ECA427", "#FF8C00"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={styles.bannerGradient}
+              style={styles.banner}
             >
-              <View style={styles.bannerContent}>
-                <Ionicons name="star" size={24} color="#fff" />
-                <View style={styles.bannerText}>
-                  <Text style={styles.bannerTitle}>See who likes you</Text>
-                  <Text style={styles.bannerSubtitle}>Upgrade to Tinder Gold</Text>
+              <View style={styles.bannerLeft}>
+                <Ionicons name="star" size={20} color="#fff" />
+                <View>
+                  <Text style={styles.bannerTitle}>{count} people liked you</Text>
+                  <Text style={styles.bannerSub}>Upgrade to see who</Text>
                 </View>
-                <TouchableOpacity style={styles.upgradeBtn}>
-                  <Text style={styles.upgradeBtnText}>Upgrade</Text>
-                </TouchableOpacity>
               </View>
+              <TouchableOpacity style={styles.bannerBtn}>
+                <Text style={styles.bannerBtnText}>Upgrade</Text>
+              </TouchableOpacity>
             </LinearGradient>
-          </View>
+
+            {/* Tabs */}
+            <View style={[styles.tabs, { borderBottomColor: colors.border }]}>
+              <TouchableOpacity style={[styles.tab, styles.activeTab, { borderBottomColor: colors.primary }]}>
+                <Text style={[styles.tabText, { color: colors.primary }]}>Likes You</Text>
+                <View style={[styles.tabBadge, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.tabBadgeText}>{count}</Text>
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.tab}>
+                <Text style={[styles.tabText, { color: colors.mutedForeground }]}>Top Picks</Text>
+              </TouchableOpacity>
+            </View>
+          </>
         }
+        columnWrapperStyle={{ gap: 12, marginBottom: 12 }}
         renderItem={({ item }) => (
-          <View style={[styles.card, { width: CARD_SIZE, height: CARD_SIZE * 1.3 }]}>
-            <Image source={item.photos[0]} style={styles.cardImage} resizeMode="cover" />
-            {/* Blur overlay for Gold feature */}
+          <View style={[styles.card, { width: CARD_SIZE }]}>
+            <Image source={item.photos[0]} style={styles.cardImg} resizeMode="cover" />
+            {/* Gold blur overlay */}
             <View style={styles.blurOverlay} />
+            <LinearGradient
+              colors={["transparent", "rgba(0,0,0,0.65)"]}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.cardInfo}>
-              <Text style={styles.cardName} numberOfLines={1}>
-                {item.name}, {item.age}
-              </Text>
+              <Text style={styles.cardName} numberOfLines={1}>{item.name}, {item.age}</Text>
+            </View>
+            {/* Lock icon */}
+            <View style={styles.lockCircle}>
+              <Ionicons name="star" size={16} color="#ECA427" />
             </View>
           </View>
         )}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="heart-outline" size={48} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              No likes yet
-            </Text>
-          </View>
-        }
+        scrollEnabled={true}
+        ListFooterComponent={<View style={{ height: Platform.OS === "web" ? 84 : 80 }} />}
       />
     </View>
   );
@@ -98,104 +109,48 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "800",
-  },
-  goldBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    gap: 4,
-  },
-  goldBadgeText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  grid: {
+    justifyContent: "center",
     paddingHorizontal: 16,
-    paddingBottom: 100,
-    gap: 12,
+    paddingBottom: 10,
+    borderBottomWidth: 0.5,
   },
-  goldBanner: {
-    marginBottom: 16,
-    borderRadius: 16,
-    overflow: "hidden",
-  },
-  bannerGradient: {
-    borderRadius: 16,
-  },
-  bannerContent: {
+  logoRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  tinderWord: { fontSize: 22, fontWeight: "800", color: "#FE3C72", letterSpacing: -0.5 },
+  grid: { paddingHorizontal: 16, paddingTop: 16 },
+  banner: {
+    borderRadius: 14,
+    padding: 14,
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
-    gap: 12,
+    justifyContent: "space-between",
+    marginBottom: 16,
   },
-  bannerText: { flex: 1 },
-  bannerTitle: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
+  bannerLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  bannerTitle: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  bannerSub: { color: "rgba(255,255,255,0.8)", fontSize: 12 },
+  bannerBtn: { backgroundColor: "#fff", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8 },
+  bannerBtnText: { color: "#ECA427", fontWeight: "700", fontSize: 13 },
+  tabs: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    marginBottom: 16,
   },
-  bannerSubtitle: {
-    color: "rgba(255,255,255,0.8)",
-    fontSize: 13,
-    marginTop: 2,
-  },
-  upgradeBtn: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  upgradeBtnText: {
-    color: "#ECA427",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  card: {
-    borderRadius: 12,
-    overflow: "hidden",
-    marginBottom: 12,
-    marginHorizontal: 4,
+  tab: {
     flex: 1,
-  },
-  cardImage: {
-    width: "100%",
-    height: "100%",
-    position: "absolute",
-  },
-  blurOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(200,100,120,0.35)",
-  },
-  cardInfo: {
-    position: "absolute",
-    bottom: 8,
-    left: 8,
-    right: 8,
-  },
-  cardName: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14,
-    textShadowColor: "rgba(0,0,0,0.5)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
-  empty: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingTop: 60,
-    gap: 12,
+    justifyContent: "center",
+    paddingBottom: 12,
+    gap: 6,
   },
-  emptyText: {
-    fontSize: 16,
-  },
+  activeTab: { borderBottomWidth: 2 },
+  tabText: { fontSize: 14, fontWeight: "700" },
+  tabBadge: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
+  tabBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  card: { height: CARD_SIZE * 1.35, borderRadius: 12, overflow: "hidden", position: "relative" },
+  cardImg: { ...StyleSheet.absoluteFillObject as any, width: "100%", height: "100%" },
+  blurOverlay: { ...StyleSheet.absoluteFillObject as any, backgroundColor: "rgba(230,130,150,0.45)" },
+  cardInfo: { position: "absolute", bottom: 8, left: 8, right: 8 },
+  cardName: { color: "#fff", fontWeight: "700", fontSize: 13, textShadowColor: "rgba(0,0,0,0.4)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  lockCircle: { position: "absolute", top: 8, right: 8, backgroundColor: "#fff", borderRadius: 14, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
 });
