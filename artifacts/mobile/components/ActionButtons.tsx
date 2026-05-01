@@ -2,7 +2,6 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
-import { useColors } from "@/hooks/useColors";
 
 interface Props {
   onDislike: () => void;
@@ -13,85 +12,57 @@ interface Props {
   canRewind: boolean;
 }
 
-export default function ActionButtons({
-  onDislike,
-  onLike,
-  onSuperLike,
-  onRewind,
-  onBoost,
-  canRewind,
-}: Props) {
-  const colors = useColors();
-
-  const handlePress = (fn: () => void, feedback = "medium") => {
+export default function ActionButtons({ onDislike, onLike, onSuperLike, onRewind, onBoost, canRewind }: Props) {
+  const tap = (fn: () => void, style: "light" | "medium" | "success") => {
     if (Platform.OS !== "web") {
-      if (feedback === "success") {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } else {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      }
+      if (style === "success") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      else if (style === "medium") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     fn();
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.row}>
       {/* Rewind */}
       <TouchableOpacity
-        style={[styles.btn, styles.smallBtn, !canRewind && styles.disabled]}
-        onPress={() => handlePress(onRewind)}
+        style={[styles.btn, styles.sm, !canRewind && styles.off]}
+        onPress={() => tap(onRewind, "light")}
         disabled={!canRewind}
-        activeOpacity={0.75}
+        activeOpacity={0.8}
       >
-        <Ionicons name="return-up-back" size={22} color={colors.gold} />
+        <Ionicons name="arrow-undo" size={20} color="#F8B84E" />
       </TouchableOpacity>
 
-      {/* Dislike */}
-      <TouchableOpacity
-        style={[styles.btn, styles.mediumBtn]}
-        onPress={() => handlePress(onDislike)}
-        activeOpacity={0.75}
-      >
-        <Ionicons name="close" size={30} color={colors.nope} />
+      {/* Nope */}
+      <TouchableOpacity style={[styles.btn, styles.lg]} onPress={() => tap(onDislike, "medium")} activeOpacity={0.8}>
+        <Ionicons name="close" size={34} color="#EC4365" />
       </TouchableOpacity>
 
       {/* Super Like */}
-      <TouchableOpacity
-        style={[styles.btn, styles.smallBtn]}
-        onPress={() => handlePress(onSuperLike, "success")}
-        activeOpacity={0.75}
-      >
-        <Ionicons name="star" size={22} color={colors.superlike} />
+      <TouchableOpacity style={[styles.btn, styles.md]} onPress={() => tap(onSuperLike, "success")} activeOpacity={0.8}>
+        <Ionicons name="star" size={24} color="#00B4CC" />
       </TouchableOpacity>
 
       {/* Like */}
-      <TouchableOpacity
-        style={[styles.btn, styles.mediumBtn]}
-        onPress={() => handlePress(onLike, "success")}
-        activeOpacity={0.75}
-      >
-        <Ionicons name="heart" size={30} color={colors.like} />
+      <TouchableOpacity style={[styles.btn, styles.lg]} onPress={() => tap(onLike, "success")} activeOpacity={0.8}>
+        <Ionicons name="heart" size={32} color="#4ED17E" />
       </TouchableOpacity>
 
       {/* Boost */}
-      <TouchableOpacity
-        style={[styles.btn, styles.smallBtn]}
-        onPress={() => handlePress(onBoost)}
-        activeOpacity={0.75}
-      >
-        <MaterialCommunityIcons name="lightning-bolt" size={22} color={colors.primary} />
+      <TouchableOpacity style={[styles.btn, styles.sm]} onPress={() => tap(onBoost, "light")} activeOpacity={0.8}>
+        <MaterialCommunityIcons name="lightning-bolt" size={22} color="#A756CA" />
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
-    paddingVertical: 8,
+    gap: 14,
   },
   btn: {
     alignItems: "center",
@@ -100,19 +71,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
   },
-  smallBtn: {
-    width: 48,
-    height: 48,
-  },
-  mediumBtn: {
-    width: 64,
-    height: 64,
-  },
-  disabled: {
-    opacity: 0.35,
-  },
+  sm: { width: 48, height: 48 },
+  md: { width: 56, height: 56 },
+  lg: { width: 68, height: 68 },
+  off: { opacity: 0.3 },
 });

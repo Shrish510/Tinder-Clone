@@ -54,3 +54,51 @@ id = "Hil5CXsJ0rHOJ7dh6WGnG"
 uri = "file://artifacts/mobile/assets/images/profile8.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "fW7pNdt156mnomLyog7bb"
+uri = "file://artifacts/mobile/assets/images/community_outdoors.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "fOGandC_8zlt5Wd-aOL6Q"
+uri = "file://artifacts/mobile/assets/images/community_foodies.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ss_Lhb4RBPry24W8KJyGG"
+uri = "file://artifacts/mobile/assets/images/community_music.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "CS6WImTkozuDFVyqvx2SZ"
+uri = "file://artifacts/mobile/assets/images/community_wellness.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ti8iUlPI-vJL8REGP86uF"
+uri = "file://artifacts/mobile/assets/images/community_travel.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "wRPra7U7JFaqCrXQMkckX"
+uri = "file://artifacts/mobile/assets/images/community_games.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "qF1I3OVF5LzxZPFpA0EFu"
+uri = "file://artifacts/mobile/assets/images/community_pets.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "dThb8Cd7wzuRDOfhgYPlj"
+uri = "file://artifacts/mobile/assets/images/community_fitness.png"
+type = "image"
+title = "generated_image"
