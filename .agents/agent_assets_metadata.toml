@@ -1,0 +1,56 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "-ShirtYNE-oUkVuADG3ZT"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "96ypPAQP6NsV-YbYhnzC3"
+uri = "file://artifacts/mobile/assets/images/profile1.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "_Bp0etaue5mTPqjRZ_CFz"
+uri = "file://artifacts/mobile/assets/images/profile2.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "a2KkxUx6rejkBj6r5hPA8"
+uri = "file://artifacts/mobile/assets/images/profile3.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ZNVrYjgkRBR7Qj6Wjg4ZV"
+uri = "file://artifacts/mobile/assets/images/profile4.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "dOgj6df1tEpXkypjxO86N"
+uri = "file://artifacts/mobile/assets/images/profile5.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "cpdmUak1NS8I6D2wR_P2e"
+uri = "file://artifacts/mobile/assets/images/profile6.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "npc_EXQw87BGjznMP1HO8"
+uri = "file://artifacts/mobile/assets/images/profile7.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Hil5CXsJ0rHOJ7dh6WGnG"
+uri = "file://artifacts/mobile/assets/images/profile8.png"
+type = "image"
+title = "generated_image"
