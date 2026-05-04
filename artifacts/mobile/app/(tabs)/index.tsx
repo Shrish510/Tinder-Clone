@@ -1,5 +1,4 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import React, { useCallback, useState } from "react";
 import {
   Dimensions,
@@ -28,8 +27,9 @@ export default function SwipeScreen() {
   const [activeFilter, setActiveFilter] = useState("For You");
 
   const visible = profiles.slice(currentIndex, currentIndex + 3);
+  const TAB_H = Platform.OS === "web" ? 64 : 80;
   const topPad = Platform.OS === "web" ? 44 : insets.top;
-  const botPad = Platform.OS === "web" ? 64 : 80 + insets.bottom;
+  const bottomPad = TAB_H + insets.bottom;
 
   const handleRight = useCallback(() => {
     const p = profiles[currentIndex];
@@ -104,7 +104,7 @@ export default function SwipeScreen() {
 
       {/* Action bar */}
       {currentIndex < profiles.length && (
-        <View style={[styles.actionBar, { paddingBottom: botPad / 2 + 8 }]}>
+        <View style={[styles.actionBar, { paddingBottom: bottomPad }]}>
           <TouchableOpacity style={styles.actionCircle} onPress={handleLeft}>
             <Ionicons name="close" size={28} color="#EC4365" />
           </TouchableOpacity>

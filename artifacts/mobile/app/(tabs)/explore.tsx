@@ -34,14 +34,16 @@ function formatMembers(n: number): string {
 
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
+  const TAB_H = Platform.OS === "web" ? 64 : 80;
   const topPad = Platform.OS === "web" ? 44 : insets.top;
+  const bottomPad = TAB_H + insets.bottom + 16;
 
   const hero = COMMUNITIES[0];
   const grid = COMMUNITIES.slice(1);
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 : 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {/* Header */}
         <Text style={styles.header}>Explore</Text>
 

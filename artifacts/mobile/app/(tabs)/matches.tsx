@@ -21,7 +21,9 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { matches } = useApp();
   const [search, setSearch] = useState("");
+  const TAB_H = Platform.OS === "web" ? 64 : 80;
   const topPad = Platform.OS === "web" ? 44 : insets.top;
+  const bottomPad = TAB_H + insets.bottom + 16;
 
   const newMatches = matches.filter(m => m.messages.length === 0);
   const convos = matches.filter(m => m.messages.length > 0);
@@ -53,7 +55,7 @@ export default function ChatScreen() {
         />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 : 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {/* New Matches */}
         <Text style={styles.sectionLabel}>New Matches</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesRow}>

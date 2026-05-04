@@ -45,13 +45,15 @@ const GOLD_FEATURES = [
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { currentUser } = useApp();
+  const TAB_H = Platform.OS === "web" ? 64 : 80;
   const topPad = Platform.OS === "web" ? 44 : insets.top;
+  const bottomPad = TAB_H + insets.bottom + 16;
 
   if (!currentUser) return null;
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 : 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {/* Top row: avatar + name + settings */}
         <View style={styles.topRow}>
           <View style={styles.avatarWrap}>
