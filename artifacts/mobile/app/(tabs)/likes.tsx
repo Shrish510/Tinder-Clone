@@ -47,7 +47,7 @@ export default function LikesScreen() {
 
         {/* Flying gold heart */}
         <View style={styles.heartWrap}>
-          <Text style={styles.heartSpeed}>≡</Text>
+          <Ionicons name="reorder-three-outline" size={36} color="#ECA427" style={{ marginRight: -6, marginBottom: 4 }} />
           <Ionicons name="heart" size={64} color="#ECA427" />
         </View>
 
