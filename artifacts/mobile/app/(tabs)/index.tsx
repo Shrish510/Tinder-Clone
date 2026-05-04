@@ -1,85 +1,35 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useCallback, useState } from "react";
 import {
   Dimensions,
-  Image,
-  Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ActionButtons from "@/components/ActionButtons";
 import MatchModal from "@/components/MatchModal";
 import SwipeCard from "@/components/SwipeCard";
 import { useApp } from "@/context/AppContext";
-import { useColors } from "@/hooks/useColors";
 import { Profile } from "@/constants/mockData";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-function FilterModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const colors = useColors();
-  const insets = useSafeAreaInsets();
+const FILTER_TABS = ["For You", "Double Date", "Astrology"];
 
-  const LOOKING_FOR = ["Long-term partner", "Long-term, open to short", "Short-term, open to long", "Short-term fun", "New friends", "Still figuring it out"];
-  const [selected, setSelected] = useState<string[]>([]);
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={[filterStyles.overlay]}>
-        <View style={[filterStyles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + 16 }]}>
-          <View style={filterStyles.handle} />
-          <Text style={[filterStyles.title, { color: colors.foreground }]}>Discovery Settings</Text>
-
-          <Text style={[filterStyles.section, { color: colors.foreground }]}>Looking for</Text>
-          {LOOKING_FOR.map(opt => (
-            <TouchableOpacity
-              key={opt}
-              style={[filterStyles.optionRow, { borderColor: colors.border }]}
-              onPress={() => setSelected(s => s.includes(opt) ? s.filter(x => x !== opt) : [...s, opt])}
-            >
-              <Text style={[filterStyles.optionText, { color: colors.foreground }]}>{opt}</Text>
-              {selected.includes(opt) && <Ionicons name="checkmark-circle" size={22} color={colors.primary} />}
-            </TouchableOpacity>
-          ))}
-
-          <TouchableOpacity
-            style={[filterStyles.doneBtn, { backgroundColor: colors.primary }]}
-            onPress={onClose}
-          >
-            <Text style={filterStyles.doneBtnText}>Done</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-const filterStyles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
-  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
-  handle: { width: 40, height: 4, backgroundColor: "#DDD", borderRadius: 2, alignSelf: "center", marginBottom: 16 },
-  title: { fontSize: 20, fontWeight: "800", marginBottom: 16 },
-  section: { fontSize: 13, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 8, opacity: 0.6 },
-  optionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 14, borderBottomWidth: 1 },
-  optionText: { fontSize: 15, fontWeight: "500" },
-  doneBtn: { borderRadius: 50, paddingVertical: 16, alignItems: "center", marginTop: 20 },
-  doneBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-});
-
-export default function DiscoverScreen() {
-  const colors = useColors();
+export default function SwipeScreen() {
   const insets = useSafeAreaInsets();
   const { profiles, currentIndex, swipeRight, swipeLeft, superLike, rewind } = useApp();
   const [matchProfile, setMatchProfile] = useState<Profile | null>(null);
   const [matchVisible, setMatchVisible] = useState(false);
-  const [filterVisible, setFilterVisible] = useState(false);
+  const [activeFilter, setActiveFilter] = useState("For You");
 
   const visible = profiles.slice(currentIndex, currentIndex + 3);
+  const topPad = Platform.OS === "web" ? 44 : insets.top;
+  const botPad = Platform.OS === "web" ? 64 : 80 + insets.bottom;
 
   const handleRight = useCallback(() => {
     const p = profiles[currentIndex];
@@ -98,41 +48,40 @@ export default function DiscoverScreen() {
     if (superLike(p)) { setMatchProfile(p); setMatchVisible(true); }
   }, [profiles, currentIndex, superLike]);
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const botPad = Platform.OS === "web" ? 34 : 0;
-
   return (
-    <View style={[styles.container, { backgroundColor: "#F0F0F0" }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 6, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.headerIcon}>
-          <Image source={require("../../assets/images/icon.png")} style={styles.profileThumb} />
+    <View style={[styles.container, { paddingTop: topPad }]}>
+      {/* Filter bar */}
+      <View style={styles.filterBar}>
+        <TouchableOpacity style={styles.filterIcon}>
+          <Ionicons name="options-outline" size={20} color="#888" />
         </TouchableOpacity>
-
-        {/* Tinder wordmark */}
-        <View style={styles.logoRow}>
-          <Ionicons name="flame" size={28} color="#FE3C72" />
-          <Text style={styles.tinderWord}>tinder</Text>
-        </View>
-
-        <View style={styles.headerRight}>
-          <TouchableOpacity onPress={() => setFilterVisible(true)} style={styles.headerIcon}>
-            <Ionicons name="options-outline" size={24} color={colors.mutedForeground} />
-          </TouchableOpacity>
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterPills}>
+          {FILTER_TABS.map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              style={[styles.filterPill, activeFilter === tab && styles.filterPillActive]}
+              onPress={() => setActiveFilter(tab)}
+            >
+              <Text style={[styles.filterPillText, activeFilter === tab && styles.filterPillTextActive]}>{tab}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        <TouchableOpacity style={styles.boostBtn}>
+          <MaterialCommunityIcons name="lightning-bolt" size={18} color="#fff" />
+        </TouchableOpacity>
       </View>
 
       {/* Card stack */}
       <View style={styles.cardArea}>
         {currentIndex >= profiles.length ? (
           <View style={styles.empty}>
-            <View style={[styles.emptyCircle, { borderColor: colors.border }]}>
-              <Ionicons name="flame-outline" size={48} color={colors.mutedForeground} />
+            <View style={styles.emptyCircle}>
+              <Ionicons name="flame-outline" size={48} color="#555" />
             </View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>You've seen everyone</Text>
-            <Text style={[styles.emptySub, { color: colors.mutedForeground }]}>Check back later or adjust your settings</Text>
-            <TouchableOpacity style={[styles.emptyBtn, { borderColor: colors.primary }]}>
-              <Text style={[styles.emptyBtnText, { color: colors.primary }]}>Adjust Settings</Text>
+            <Text style={styles.emptyTitle}>No more profiles</Text>
+            <Text style={styles.emptySub}>Check back later or adjust your settings</Text>
+            <TouchableOpacity style={styles.emptyBtn}>
+              <Text style={styles.emptyBtnText}>Adjust Settings</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -153,19 +102,24 @@ export default function DiscoverScreen() {
         )}
       </View>
 
-      {/* Action buttons */}
-      <View style={[styles.actions, { paddingBottom: botPad + 8 }]}>
-        <ActionButtons
-          onDislike={handleLeft}
-          onLike={handleRight}
-          onSuperLike={handleSuper}
-          onRewind={rewind}
-          onBoost={() => {}}
-          canRewind={currentIndex > 0}
-        />
-      </View>
+      {/* Action bar */}
+      {currentIndex < profiles.length && (
+        <View style={[styles.actionBar, { paddingBottom: botPad / 2 + 8 }]}>
+          <TouchableOpacity style={styles.actionCircle} onPress={handleLeft}>
+            <Ionicons name="close" size={28} color="#EC4365" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.messagePill} activeOpacity={0.8}>
+            <Text style={styles.messagePillText}>Send message...</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionCircle} onPress={handleSuper}>
+            <Ionicons name="star" size={22} color="#00B4CC" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionCircle} onPress={handleRight}>
+            <Ionicons name="heart" size={22} color="#4ED17E" />
+          </TouchableOpacity>
+        </View>
+      )}
 
-      <FilterModal visible={filterVisible} onClose={() => setFilterVisible(false)} />
       <MatchModal
         visible={matchVisible}
         profile={matchProfile}
@@ -176,26 +130,78 @@ export default function DiscoverScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: {
+  container: { flex: 1, backgroundColor: "#121212" },
+  filterBar: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 10,
-    borderBottomWidth: 0.5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
   },
-  headerIcon: { padding: 2 },
-  profileThumb: { width: 32, height: 32, borderRadius: 16 },
-  logoRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  tinderWord: { fontSize: 22, fontWeight: "800", color: "#FE3C72", letterSpacing: -0.5 },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
-  cardArea: { flex: 1, alignItems: "center", justifyContent: "center" },
-  actions: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: "#F0F0F0" },
+  filterIcon: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterPills: { flexDirection: "row", gap: 8 },
+  filterPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: "#2A2A2A",
+  },
+  filterPillActive: {
+    backgroundColor: "#FFFFFF",
+  },
+  filterPillText: { color: "#888", fontWeight: "600", fontSize: 13 },
+  filterPillTextActive: { color: "#000" },
+  boostBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#A756CA",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardArea: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 10,
+  },
+  actionCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#1E1E1E",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 0.5,
+    borderColor: "#333",
+  },
+  messagePill: {
+    flex: 1,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#1E1E1E",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    borderWidth: 0.5,
+    borderColor: "#333",
+  },
+  messagePillText: { color: "#555", fontSize: 14 },
   empty: { alignItems: "center", gap: 14, paddingHorizontal: 40 },
-  emptyCircle: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  emptyTitle: { fontSize: 20, fontWeight: "700" },
-  emptySub: { fontSize: 14, textAlign: "center", lineHeight: 20 },
-  emptyBtn: { borderWidth: 1.5, borderRadius: 50, paddingHorizontal: 28, paddingVertical: 12, marginTop: 4 },
-  emptyBtnText: { fontSize: 15, fontWeight: "700" },
+  emptyCircle: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: "#333", alignItems: "center", justifyContent: "center" },
+  emptyTitle: { fontSize: 20, fontWeight: "700", color: "#fff" },
+  emptySub: { fontSize: 14, textAlign: "center", lineHeight: 20, color: "#888" },
+  emptyBtn: { borderWidth: 1.5, borderColor: "#FE3C72", borderRadius: 50, paddingHorizontal: 28, paddingVertical: 12, marginTop: 4 },
+  emptyBtnText: { fontSize: 15, fontWeight: "700", color: "#FE3C72" },
 });

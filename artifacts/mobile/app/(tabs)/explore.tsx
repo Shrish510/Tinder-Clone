@@ -1,151 +1,78 @@
-import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useState } from "react";
+import React from "react";
 import {
   Dimensions,
-  FlatList,
   Image,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { COMMUNITIES, INTEREST_CATEGORIES } from "@/constants/mockData";
-import { useColors } from "@/hooks/useColors";
+import { COMMUNITIES } from "@/constants/mockData";
 
 const { width } = Dimensions.get("window");
-const CARD_WIDTH = (width - 48) / 2;
+const COL_WIDTH = (width - 48) / 2;
 
-const RELATIONSHIP_GOALS = [
-  { icon: "💞", label: "Long-term partner", color: "#FE3C72" },
-  { icon: "✨", label: "Long-term, open to short", color: "#FF6036" },
-  { icon: "🌱", label: "Short-term, open to long", color: "#4ED17E" },
-  { icon: "🎉", label: "Short-term fun", color: "#A756CA" },
-  { icon: "👋", label: "New friends", color: "#00B4CC" },
-  { icon: "🤔", label: "Still figuring it out", color: "#F8B84E" },
+const TINTS = [
+  ["rgba(160,30,30,0.55)", "rgba(100,10,10,0.75)"] as const,
+  ["rgba(80,30,140,0.55)", "rgba(50,10,100,0.75)"] as const,
+  ["rgba(180,80,0,0.55)", "rgba(120,40,0,0.75)"] as const,
+  ["rgba(160,30,30,0.55)", "rgba(100,10,10,0.75)"] as const,
+  ["rgba(30,80,160,0.55)", "rgba(10,40,120,0.75)"] as const,
+  ["rgba(140,30,100,0.55)", "rgba(90,10,60,0.75)"] as const,
+  ["rgba(30,120,60,0.55)", "rgba(10,80,30,0.75)"] as const,
+  ["rgba(80,30,140,0.55)", "rgba(50,10,100,0.75)"] as const,
 ];
 
-export default function ExploreScreen() {
-  const colors = useColors();
-  const insets = useSafeAreaInsets();
-  const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+function formatMembers(n: number): string {
+  if (n >= 1000) return `${Math.round(n / 1000)}K`;
+  return `${n}`;
+}
 
-  const filtered = COMMUNITIES.filter(c =>
-    !activeCategory || c.category === activeCategory || c.name.toLowerCase().includes(search.toLowerCase())
-  );
+export default function ExploreScreen() {
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === "web" ? 44 : insets.top;
+
+  const hero = COMMUNITIES[0];
+  const grid = COMMUNITIES.slice(1);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: topPad + 6, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <View style={styles.logoRow}>
-          <Ionicons name="flame" size={28} color="#FE3C72" />
-          <Text style={styles.tinderWord}>tinder</Text>
-        </View>
-      </View>
+    <View style={[styles.container, { paddingTop: topPad }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 : 100 }}>
+        {/* Header */}
+        <Text style={styles.header}>Explore</Text>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 134 : 100 }}>
-        {/* Search */}
-        <View style={[styles.searchBar, { backgroundColor: colors.muted }]}>
-          <Ionicons name="search-outline" size={18} color={colors.mutedForeground} />
-          <TextInput
-            style={[styles.searchInput, { color: colors.foreground }]}
-            placeholder="Explore by interest"
-            placeholderTextColor={colors.mutedForeground}
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
-
-        {/* Relationship goals */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>What are you looking for?</Text>
-          <View style={styles.goalsGrid}>
-            {RELATIONSHIP_GOALS.map((g) => (
-              <TouchableOpacity
-                key={g.label}
-                style={[styles.goalCard, { borderColor: colors.border, backgroundColor: colors.card }]}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.goalIcon}>{g.icon}</Text>
-                <Text style={[styles.goalLabel, { color: colors.foreground }]}>{g.label}</Text>
-              </TouchableOpacity>
-            ))}
+        {/* Hero card */}
+        <TouchableOpacity style={styles.heroCard} activeOpacity={0.9}>
+          <Image source={hero.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <LinearGradient colors={TINTS[0]} style={StyleSheet.absoluteFill} />
+          <View style={styles.memberBadge}>
+            <Text style={styles.memberBadgeText}>👤 {formatMembers(hero.members)}</Text>
           </View>
+          <Text style={styles.heroName}>{hero.name}</Text>
+        </TouchableOpacity>
+
+        {/* Section heading */}
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>Goal-driven dating</Text>
+          <Text style={styles.sectionSub}>Find people with similar relationship goals</Text>
         </View>
 
-        {/* Interest categories */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Browse by interest</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-            {INTEREST_CATEGORIES.map((cat) => (
-              <TouchableOpacity
-                key={cat}
-                style={[
-                  styles.pill,
-                  {
-                    backgroundColor: activeCategory === cat ? colors.primary : colors.muted,
-                    borderColor: activeCategory === cat ? colors.primary : colors.border,
-                  },
-                ]}
-                onPress={() => setActiveCategory(prev => prev === cat ? null : cat)}
-              >
-                <Text style={[styles.pillText, { color: activeCategory === cat ? "#fff" : colors.foreground }]}>{cat}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Communities */}
-        <View style={styles.section}>
-          <View style={styles.sectionRow}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Communities near you</Text>
-            <TouchableOpacity>
-              <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+        {/* 2-col grid */}
+        <View style={styles.grid}>
+          {grid.map((item, i) => (
+            <TouchableOpacity key={item.id} style={[styles.gridCard, { width: COL_WIDTH }]} activeOpacity={0.9}>
+              <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <LinearGradient colors={TINTS[(i + 1) % TINTS.length]} style={StyleSheet.absoluteFill} />
+              <View style={styles.memberBadge}>
+                <Text style={styles.memberBadgeText}>👤 {formatMembers(item.members)}</Text>
+              </View>
+              <Text style={styles.gridName}>{item.name}</Text>
             </TouchableOpacity>
-          </View>
-          <FlatList
-            data={COMMUNITIES}
-            numColumns={2}
-            scrollEnabled={false}
-            keyExtractor={c => c.id}
-            columnWrapperStyle={{ gap: 12, marginBottom: 12 }}
-            renderItem={({ item }) => (
-              <TouchableOpacity style={[styles.communityCard, { width: CARD_WIDTH }]} activeOpacity={0.85}>
-                <Image source={item.image} style={styles.communityImg} resizeMode="cover" />
-                <LinearGradient
-                  colors={["transparent", "rgba(0,0,0,0.72)"]}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.communityInfo}>
-                  <Text style={styles.communityName}>{item.tag} {item.name}</Text>
-                  <Text style={styles.communityMembers}>{item.members.toLocaleString()} members</Text>
-                </View>
-                <TouchableOpacity style={styles.joinBtn}>
-                  <Text style={styles.joinBtnText}>Join</Text>
-                </TouchableOpacity>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-
-        {/* Recently active */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Recently active near you</Text>
-          <View style={[styles.activeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.activeDot, { backgroundColor: "#4ED17E" }]} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.activeTitle, { color: colors.foreground }]}>Browse people active today</Text>
-              <Text style={[styles.activeSub, { color: colors.mutedForeground }]}>See who's online right now</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} />
-          </View>
+          ))}
         </View>
       </ScrollView>
     </View>
@@ -153,72 +80,64 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: "#121212" },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#fff",
     paddingHorizontal: 16,
-    paddingBottom: 10,
-    borderBottomWidth: 0.5,
+    paddingTop: 8,
+    paddingBottom: 16,
   },
-  logoRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  tinderWord: { fontSize: 22, fontWeight: "800", color: "#FE3C72", letterSpacing: -0.5 },
-  searchBar: {
-    flexDirection: "row",
-    alignItems: "center",
+  heroCard: {
     marginHorizontal: 16,
-    marginTop: 14,
-    marginBottom: 4,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 8,
+    height: 220,
+    borderRadius: 16,
+    overflow: "hidden",
+    marginBottom: 16,
   },
-  searchInput: { flex: 1, fontSize: 15 },
-  section: { paddingHorizontal: 16, marginTop: 20 },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  sectionTitle: { fontSize: 17, fontWeight: "700", marginBottom: 12 },
-  seeAll: { fontSize: 14, fontWeight: "600" },
-  goalsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  goalCard: {
-    width: (width - 52) / 2,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 14,
-    gap: 6,
-  },
-  goalIcon: { fontSize: 24 },
-  goalLabel: { fontSize: 13, fontWeight: "600", lineHeight: 17 },
-  pills: { paddingRight: 16, gap: 8 },
-  pill: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, borderWidth: 1 },
-  pillText: { fontSize: 13, fontWeight: "600" },
-  communityCard: { height: CARD_WIDTH * 0.85, borderRadius: 14, overflow: "hidden", position: "relative" },
-  communityImg: { ...StyleSheet.absoluteFillObject as any, width: "100%", height: "100%" },
-  communityInfo: { position: "absolute", bottom: 38, left: 10, right: 10 },
-  communityName: { color: "#fff", fontSize: 13, fontWeight: "700", lineHeight: 17 },
-  communityMembers: { color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 2 },
-  joinBtn: {
+  memberBadge: {
     position: "absolute",
-    bottom: 10,
-    left: 10,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
+    top: 12,
+    right: 12,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
-  joinBtnText: { color: "#fff", fontSize: 12, fontWeight: "700" },
-  activeCard: {
+  memberBadgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  heroName: {
+    position: "absolute",
+    bottom: 16,
+    left: 16,
+    color: "#fff",
+    fontSize: 22,
+    fontWeight: "800",
+  },
+  sectionHead: {
+    paddingHorizontal: 16,
+    marginBottom: 16,
+  },
+  sectionTitle: { color: "#fff", fontSize: 17, fontWeight: "700", marginBottom: 4 },
+  sectionSub: { color: "#888", fontSize: 13 },
+  grid: {
     flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 14,
+    flexWrap: "wrap",
+    paddingHorizontal: 16,
     gap: 12,
   },
-  activeDot: { width: 10, height: 10, borderRadius: 5 },
-  activeTitle: { fontSize: 14, fontWeight: "600" },
-  activeSub: { fontSize: 12, marginTop: 2 },
+  gridCard: {
+    height: COL_WIDTH * 1.1,
+    borderRadius: 16,
+    overflow: "hidden",
+  },
+  gridName: {
+    position: "absolute",
+    bottom: 14,
+    left: 12,
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "800",
+    lineHeight: 20,
+  },
 });
