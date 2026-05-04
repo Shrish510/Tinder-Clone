@@ -12,7 +12,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function LikesScreen() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<"likes" | "top">("likes");
+  const TAB_H = Platform.OS === "web" ? 64 : 80;
   const topPad = Platform.OS === "web" ? 44 : insets.top;
+  const bottomPad = TAB_H + insets.bottom + 12;
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
@@ -55,7 +57,7 @@ export default function LikesScreen() {
       </View>
 
       {/* CTA button */}
-      <View style={[styles.ctaWrap, { paddingBottom: Platform.OS === "web" ? 84 : 100 + insets.bottom }]}>
+      <View style={[styles.ctaWrap, { paddingBottom: bottomPad }]}>
         <TouchableOpacity style={styles.ctaBtn}>
           <Text style={styles.ctaBtnText}>See who likes you</Text>
         </TouchableOpacity>
