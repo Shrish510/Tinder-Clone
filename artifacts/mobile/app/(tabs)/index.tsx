@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useState } from "react";
 import {
   Dimensions,
@@ -67,7 +67,7 @@ export default function SwipeScreen() {
           ))}
         </ScrollView>
         <TouchableOpacity style={styles.boostBtn}>
-          <MaterialCommunityIcons name="lightning-bolt" size={18} color="#fff" />
+          <Ionicons name="flash" size={18} color="#fff" />
         </TouchableOpacity>
       </View>
 

@@ -234,11 +234,36 @@ export default function SwipeCard({ profile, onSwipeRight, onSwipeLeft, onSuperL
           {/* Lifestyle */}
           {(profile.zodiac || profile.height || profile.exercise || profile.pets || profile.drinking) && (
             <View style={styles.lifestyleGrid}>
-              {profile.zodiac && <View style={styles.lifestyleBadge}><Text style={styles.lifestyleText}>♈ {profile.zodiac}</Text></View>}
-              {profile.height && <View style={styles.lifestyleBadge}><Text style={styles.lifestyleText}>📏 {profile.height}</Text></View>}
-              {profile.exercise && <View style={styles.lifestyleBadge}><Text style={styles.lifestyleText}>🏃 {profile.exercise}</Text></View>}
-              {profile.pets && <View style={styles.lifestyleBadge}><Text style={styles.lifestyleText}>🐾 {profile.pets}</Text></View>}
-              {profile.drinking && <View style={styles.lifestyleBadge}><Text style={styles.lifestyleText}>🍷 {profile.drinking}</Text></View>}
+              {profile.zodiac && (
+                <View style={styles.lifestyleBadge}>
+                  <Ionicons name="planet-outline" size={13} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.lifestyleText}>{profile.zodiac}</Text>
+                </View>
+              )}
+              {profile.height && (
+                <View style={styles.lifestyleBadge}>
+                  <Ionicons name="resize-outline" size={13} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.lifestyleText}>{profile.height}</Text>
+                </View>
+              )}
+              {profile.exercise && (
+                <View style={styles.lifestyleBadge}>
+                  <Ionicons name="walk-outline" size={13} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.lifestyleText}>{profile.exercise}</Text>
+                </View>
+              )}
+              {profile.pets && (
+                <View style={styles.lifestyleBadge}>
+                  <Ionicons name="paw-outline" size={13} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.lifestyleText}>{profile.pets}</Text>
+                </View>
+              )}
+              {profile.drinking && (
+                <View style={styles.lifestyleBadge}>
+                  <Ionicons name="wine-outline" size={13} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.lifestyleText}>{profile.drinking}</Text>
+                </View>
+              )}
             </View>
           )}
         </ScrollView>
@@ -377,12 +402,15 @@ const styles = StyleSheet.create({
   promptA: { color: "#fff", fontSize: 14, fontWeight: "500", lineHeight: 19 },
   lifestyleGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
   lifestyleBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     backgroundColor: "rgba(255,255,255,0.15)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.35)",
     borderRadius: 20,
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 6,
   },
   lifestyleText: { color: "#fff", fontSize: 12, fontWeight: "500" },
 });

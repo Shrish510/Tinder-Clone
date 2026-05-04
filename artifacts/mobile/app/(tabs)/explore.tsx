@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import {
@@ -52,7 +53,8 @@ export default function ExploreScreen() {
           <Image source={hero.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <LinearGradient colors={TINTS[0]} style={StyleSheet.absoluteFill} />
           <View style={styles.memberBadge}>
-            <Text style={styles.memberBadgeText}>👤 {formatMembers(hero.members)}</Text>
+            <Ionicons name="people-outline" size={12} color="#fff" />
+            <Text style={styles.memberBadgeText}>{formatMembers(hero.members)}</Text>
           </View>
           <Text style={styles.heroName}>{hero.name}</Text>
         </TouchableOpacity>
@@ -70,7 +72,8 @@ export default function ExploreScreen() {
               <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
               <LinearGradient colors={TINTS[(i + 1) % TINTS.length]} style={StyleSheet.absoluteFill} />
               <View style={styles.memberBadge}>
-                <Text style={styles.memberBadgeText}>👤 {formatMembers(item.members)}</Text>
+                <Ionicons name="people-outline" size={12} color="#fff" />
+                <Text style={styles.memberBadgeText}>{formatMembers(item.members)}</Text>
               </View>
               <Text style={styles.gridName}>{item.name}</Text>
             </TouchableOpacity>
@@ -106,6 +109,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
   memberBadgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
   heroName: {

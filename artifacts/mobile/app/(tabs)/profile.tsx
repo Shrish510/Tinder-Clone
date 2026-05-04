@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import {
@@ -17,13 +17,13 @@ const COMPLETION = 72;
 
 const PROFILE_ACTIONS = [
   {
-    icon: "💬",
+    iconName: "chatbubble-ellipses-outline" as const,
     title: "Add a prompt",
     sub: "Show off your personality to spark better conversations.",
     pct: "+10%",
   },
   {
-    icon: "✅",
+    iconName: "shield-checkmark-outline" as const,
     title: "Get verified",
     sub: "Verify your profile to build trust with others.",
     pct: "+8%",
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
         {PROFILE_ACTIONS.map((action) => (
           <TouchableOpacity key={action.title} style={styles.actionCard} activeOpacity={0.8}>
             <View style={styles.actionIconWrap}>
-              <Text style={styles.actionEmoji}>{action.icon}</Text>
+              <Ionicons name={action.iconName} size={28} color="#fff" />
               <View style={styles.pctBadge}>
                 <Text style={styles.pctText}>{action.pct}</Text>
               </View>
@@ -121,7 +121,7 @@ export default function ProfileScreen() {
               {tile.icon === "star" ? (
                 <Ionicons name="star" size={28} color={tile.iconColor} />
               ) : tile.icon === "lightning-bolt" ? (
-                <MaterialCommunityIcons name="lightning-bolt" size={28} color={tile.iconColor} />
+                <Ionicons name="flash" size={28} color={tile.iconColor} />
               ) : (
                 <Ionicons name="flame" size={28} color={tile.iconColor} />
               )}
@@ -251,7 +251,6 @@ const styles = StyleSheet.create({
     borderColor: "#2A2A2A",
   },
   actionIconWrap: { position: "relative", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  actionEmoji: { fontSize: 28 },
   pctBadge: {
     position: "absolute",
     bottom: -4,
